@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
 
 env:
-  VERSION: 25.12.5
-  REPO: qosmio/openwrt-ipq
-  BRANCH: 25.12-nss
+  VERSION: 25.12.7
+  REPO: LittleChest/OpenWrt-NSS
+  BRANCH: main
   TARGET: qualcommax
   SUBTARGET: ipq807x
 
@@ -24,6 +24,12 @@ jobs:
 
     - name: Download OpenWrt
       run: git clone https://github.com/$REPO.git -b $BRANCH OpenWrt
+
+    - name: Add NSS feed
+      working-directory: ./OpenWrt
+      run: |
+        cp feeds.conf.default feeds.conf
+        echo "src-git nss https://github.com/JuliusBairaktaris/nss-packages.git;ppe-nss" >> feeds.conf
 
     - name: Update feeds
       working-directory: ./OpenWrt
@@ -52,13 +58,9 @@ jobs:
         CONFIG_COLLECT_KERNEL_DEBUG=n
         
         # NSS
-        CONFIG_ATH11K_NSS_MESH_SUPPORT=y
-        CONFIG_ATH11K_DEBUGFS_HTT_STATS=n
-        CONFIG_ATH11K_DEBUGFS_STA=n
-        CONFIG_PACKAGE_kmod-qca-mcs=y
-        CONFIG_PACKAGE_sqm-scripts-nss=y
-        CONFIG_FEED_nss_packages=n
-        CONFIG_FEED_sqm_scripts_nss=n
+        CONFIG_PACKAGE_kmod-nss-wifi-drv=y
+        CONFIG_ATH11K_NSS_WIFI=y
+        CONFIG_FEED_nss=n
         
         # Redmi AX6
         CONFIG_TARGET_MULTI_PROFILE=n
@@ -67,6 +69,13 @@ jobs:
         # Love
         CONFIG_KERNEL_BUILD_USER="littlechest"
         CONFIG_KERNEL_BUILD_DOMAIN="github-actions"
+
+        # SQM
+        CONFIG_PACKAGE_sqm-scripts=y
+        CONFIG_PACKAGE_luci-app-sqm=y
+        CONFIG_PACKAGE_qca-ppe-qos=y
+        CONFIG_PACKAGE_devlink=y
+        CONFIG_PACKAGE_tc-tiny=y
         
         # Custom packages
         CONFIG_PACKAGE_ddns-scripts-cloudflare=y
@@ -80,14 +89,7 @@ jobs:
         
         # zh_Hans
         CONFIG_LUCI_LANG_zh_Hans=y
-        CONFIG_PACKAGE_luci-i18n-attendedsysupgrade-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-ddns-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-https-dns-proxy-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-        CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
+        CONFIG_VERSION_REPO="https://mirrors.cernet.edu.cn/openwrt/snapshots"
         
         EOF
         make defconfig -j1
