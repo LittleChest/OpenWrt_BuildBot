@@ -87,16 +87,16 @@ jobs:
         CONFIG_IMAGEOPT=y
         CONFIG_VERSIONOPT=y
         CONFIG_VERSION_REPO="https://mirrors.cernet.edu.cn/openwrt/snapshots"
-        
+
+        # Fuck
+        CONFIG_PACKAGE_netatop=n
+        CONFIG_PACKAGE_kmod-netatop=n
         EOF
         make defconfig -j1
 
     - name: Build
       working-directory: ./OpenWrt
-      run: |
-        # Fix me
-        curl -sL https://github.com/openwrt/packages/pull/31926.patch | git -C feeds/packages apply
-        make -j$(nproc --all) V=sc
+      run: make -j$(nproc --all) V=sc
 
     - name: Move Archives
       continue-on-error: true
