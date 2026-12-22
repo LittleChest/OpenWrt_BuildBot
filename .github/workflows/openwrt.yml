@@ -93,7 +93,10 @@ jobs:
 
     - name: Build
       working-directory: ./OpenWrt
-      run: make -j$(nproc --all) V=sc
+      run: |
+        # Fix me
+        sed -i '106i #include <linux/string.h>' feeds/packages/admin/netatop/module/netatop.c
+        make -j$(nproc --all) V=sc
 
     - name: Move Archives
       continue-on-error: true
