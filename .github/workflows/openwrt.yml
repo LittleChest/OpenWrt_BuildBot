@@ -5,8 +5,8 @@ on:
 
 env:
   VERSION: 25.12.7
-  REPO: LittleChest/OpenWrt-NSS
-  BRANCH: main
+  REPO: JuliusBairaktaris/openwrt-ppe-nss
+  BRANCH: ppe-nss
   TARGET: qualcommax
   SUBTARGET: ipq807x
 
@@ -95,7 +95,7 @@ jobs:
       working-directory: ./OpenWrt
       run: |
         # Fix me
-        sed -i '106i #include <linux/string.h>' feeds/packages/admin/netatop/module/netatop.c
+        curl -sL https://github.com/openwrt/packages/pull/31926.patch | git -C feeds/packages apply
         make -j$(nproc --all) V=sc
 
     - name: Move Archives
